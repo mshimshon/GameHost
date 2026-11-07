@@ -1,5 +1,13 @@
 {
     "version": "2.0.0",
+    "inputs": [
+        {
+            "id": "versionPrompt",
+            "type": "promptString",
+            "description": "Enter the version number:",
+            "default": "1.0.0"
+        }
+    ],
     "tasks": [
         {
             "label": "publish_debugtool",
@@ -16,7 +24,56 @@
             "problemMatcher": "$msCompile"
         },
         {
-            "label": "install_dotnet_tool",
+            "label": "Publish GameHost Plugin",
+            "command": "dotnet",
+            "type": "shell",
+            "args": [
+                "publish",
+                "${workspaceFolder}/src/GameHost/GameHost.csproj",
+                "-r",
+                "linux-x64",
+                "-c",
+                "Debug",
+                "-o",
+                "${workspaceFolder}/.bin/GameHost",
+                "/p:FileVersion=${input:versionPrompt}",
+                "/p:InformationalVersion=${input:versionPrompt}",
+                "/p:Version=${input:versionPrompt}",
+                "/p:AssemblyVersion=${input:versionPrompt}",
+            ],
+            "problemMatcher": "$msCompile"
+        },
+        {
+            "label": "Pack GameHost Plugin",
+            "command": "lpkg-cli",
+            "type": "shell",
+            "args": [
+                "pack",
+                "--input",
+                "${workspaceFolder}/.bin/GameHost",
+                "--output",
+                "${workspaceFolder}/.bin/packs",
+            ],
+            "problemMatcher": "$msCompile",
+            "dependsOn": [
+                "Publish GameHost Plugin",
+                "Install LunaPackage Tool",
+            ]
+        },
+        {
+            "label": "Install LunaPackage Tool",
+            "command": "dotnet",
+            "type": "shell",
+            "args": [
+                "tool",
+                "install",
+                "--global",
+                "LunaticPanel.Package.Tool"
+            ],
+            "problemMatcher": "$msCompile"
+        },
+        {
+            "label": "Install Debug Tool",
             "command": "dotnet",
             "type": "shell",
             "args": [
@@ -41,7 +98,7 @@
             ],
             "problemMatcher": "$msCompile",
             "dependsOn": [
-                "install_dotnet_tool"
+                "Install Debug Tool"
             ]
         },
         {
@@ -58,9 +115,42 @@
             ],
             "problemMatcher": "$msCompile",
             "dependsOn": [
-                "install_dotnet_tool"
+                "Install Debug Tool"
             ]
-        }
+        },
+        {
+            "label": "Act Workflow Build",
+            "command": "act",
+            "type": "shell",
+            "args": [
+                "workflow_dispatch",
+                "-W",
+                ".github/workflows/build.yml",
+                "--artifact-server-path",
+                ".\\.bin\\.artifacts",
+                "-e",
+                ".github/workflows/event.json",
+            ],
+            "problemMatcher": "$msCompile"
+        },
+        {
+            "label": "Act Workflow Testing",
+            "command": "act",
+            "type": "shell",
+            "args": [
+                "workflow_dispatch",
+                "-W",
+                ".github/workflows/deploy.yml",
+                "-e",
+                ".github/workflows/event.json",
+                "--artifact-server-path",
+                ".\\.bin\\.artifacts",
+            ],
+            "problemMatcher": "$msCompile",
+            "dependsOn": [
+                "Act Workflow Build",
+            ],
+        },
     ]
 }
 // $GITHUB_WORKSPACE/src/LunaticPanel.Hybrid/LunaticPanel.Hybrid.Web/LunaticPanel.Hybrid.Web.csproj \
