@@ -4,5 +4,21 @@
         "conclusion": "success",
         "head_branch": "main",
         "head_sha": "abc123"
+    },
+    "head_commit": {
+        "message": "preview~"
+    },
+    "action": "closed",
+    "pull_request": {
+        "id": 1,
+        "merged": true,
+        "number": 123,
+        "title": "Fixing some critical bugs",
+        "head": {
+            "ref": "source/my-feature-branch",
+            "commit": {
+                "message": "Regular commit message here"
+            }
+        }
     }
 }

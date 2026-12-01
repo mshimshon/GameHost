@@ -1,25 +1,17 @@
 #!/bin/bash
 set -euo pipefail
 
-VERSION_NEXT="${VERSION_NEXT:-}"
-VERSION_NEXT_PREVIEW="${VERSION_NEXT_PREVIEW:-}"
-BRANCH="${BRANCH:-}"
-
-if [ "$BRANCH" = "main-dev" ]; then
-  if [ -z "$VERSION_NEXT_PREVIEW" ]; then
-    echo "::error::main-dev build but VERSION_NEXT_PREVIEW is empty" >&2
-    exit 1
-  fi
-  VERSION="$VERSION_NEXT_PREVIEW"
-else
-  if [ -z "$VERSION_NEXT" ]; then
-    echo "::error::VERSION_NEXT is empty" >&2
-    exit 1
-  fi
-  VERSION="$VERSION_NEXT"
+VERSION="${VERSION_NEXT:-}"
+VERSION_NS="${VERSION_NOSUFFIX:-}"
+if [ -z "$VERSION_NS" ]; then
+    VERSION_NS="$VERSION" # IF NOT PREVIEW SAY THE VERSION NO SUFFIX, IF PREVIEW YOU GET A x.x.x HERE
 fi
+MAJOR="${VERSION_NS%%.*}"
+MAJOR_ZERO_ZERO="${MAJOR}.0.0" # FOR .NET PROJECT ASSEMBLY VERSION.
 
+BRANCH="${BRANCH:-}"
 echo "Releasing version: $VERSION"
+
 OUT="/tmp/artifacts/output";
 BUILD="/tmp/artifacts/build";
 mkdir -p "$OUT"
@@ -32,11 +24,17 @@ PROJECT_NAME="${FILE_NAME%.csproj}"
 TARGET_BUILD_DIR="/tmp/artifacts/plugins_build/$PROJECT_NAME"
 mkdir -p "$TARGET_BUILD_DIR"
 
+dotnet pack "./src/GameHost.Keys/GameHost.Keys.csproj" -o "$OUT" \
+  /p:InformationalVersion=$VERSION \
+  /p:Version=$VERSION \
+  /p:FileVersion=$VERSION_NS \
+  /p:AssemblyVersion=$MAJOR_ZERO_ZERO
+
 dotnet publish "$PLUGIN" -r linux-x64 -c Release -o "$TARGET_BUILD_DIR" \
   /p:InformationalVersion=$VERSION \
   /p:Version=$VERSION \
-  /p:FileVersion=$VERSION_NEXT \
-  /p:AssemblyVersion=$VERSION_NEXT
+  /p:FileVersion=$VERSION_NS \
+  /p:AssemblyVersion=$MAJOR_ZERO_ZERO
 
 lpkg-cli pack \
   --input "$TARGET_BUILD_DIR" \

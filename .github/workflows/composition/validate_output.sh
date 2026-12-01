@@ -1,19 +1,19 @@
+#!/bin/bash
 set -euo pipefail
 
-if [ "$BRANCH" = "main-dev" ]; then
-  if [ -z "$VERSION_NEXT_PREVIEW" ]; then
-    echo "::error::main-dev build but VERSION_NEXT_PREVIEW is empty" >&2
+VERSION="${VERSION_NEXT:-}"
+if [ -z "${VERSION:-}" ]; then
+    echo "ERROR: VERSION is not set"
     exit 1
-  fi
-  VERSION="$VERSION_NEXT_PREVIEW"
-else
-  if [ -z "$VERSION_NEXT" ]; then
-    echo "::error::VERSION_NEXT is empty" >&2
-    exit 1
-  fi
-  VERSION="$VERSION_NEXT"
 fi
+VERSION_NS="${VERSION_NOSUFFIX:-}"
+if [ -z "$VERSION_NS" ]; then
+    VERSION_NS="$VERSION" # IF NOT PREVIEW SAY THE VERSION NO SUFFIX, IF PREVIEW YOU GET A x.x.x HERE
+fi
+MAJOR="${VERSION_NS%%.*}"
+MAJOR_ZERO_ZERO="${MAJOR}.0.0" # FOR .NET PROJECT ASSEMBLY VERSION.
 
+BRANCH="${BRANCH:-}"
 echo "Releasing version: $VERSION"
 OUTPUT="/tmp/artifacts/output"
 
