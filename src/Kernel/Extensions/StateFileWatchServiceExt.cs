@@ -1,8 +1,8 @@
 ﻿using GameHost.Kernel.Abstractions.Services.ActionFileWatcher;
 using GameHost.Kernel.Abstractions.Services.ActionFileWatcher.Enums;
 using GameHost.Kernel.Services.ActionFileWatcher;
+using LunaticPanel.Core.Abstraction.Plugin;
 using LunaticPanel.Core.Utils.Abstraction.Logging;
-using LunaticPanel.Core.Utils.Abstraction.Plugin.Location;
 using Microsoft.Extensions.DependencyInjection;
 using StatePulse.Net;
 

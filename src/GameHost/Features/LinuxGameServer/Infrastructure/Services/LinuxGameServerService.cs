@@ -4,10 +4,11 @@ using GameHost.Features.LinuxGameServer.Infrastructure.Services.Exceptions;
 using GameHost.Features.LinuxGameServer.Infrastructure.Services.Payloads.Responses;
 using GameHost.Features.LinuxGameServer.Infrastructure.Services.Payloads.Responses.Mapping;
 using GameHost.Keys.Features;
+using LunaticPanel.Core.Abstraction.Plugin;
+using LunaticPanel.Core.Utils.Abstraction.IO;
 using LunaticPanel.Core.Utils.Abstraction.LinuxCommand;
 using LunaticPanel.Core.Utils.Abstraction.Logging;
-using LunaticPanel.Core.Utils.Abstraction.Plugin.Location;
-using LunaticPanel.Core.Utils.Abstraction.SafeFileWriter;
+using NuGet.Versioning;
 using Octokit;
 using StatePulse.Net;
 using System.Formats.Tar;
@@ -25,7 +26,7 @@ internal class LinuxGameServerService : ILinuxGameServerService
     private readonly ILinuxCommand _linuxCommand;
     private readonly ICrazyReport _crazyReport;
     private readonly IStateAccessor<Application.Pulses.States.InstallationState> _installationStateAccess;
-    private readonly ISafeFileWriter _safeFileWriter;
+    private readonly IAtomicFileSystem _atomicFileSystem;
     private const string MOCK_FOLDER = "mockup";
     private const string MOCK_INSTALLER_FOLDER = "installers";
     private readonly HttpClient _httpClient;
@@ -41,7 +42,7 @@ internal class LinuxGameServerService : ILinuxGameServerService
     public LinuxGameServerService(IPluginLocation pluginLocation,
         ILinuxCommand linuxCommand,
         ICrazyReport<LinuxGameServerService> crazyReport, IStateAccessor<Application.Pulses.States.InstallationState> installationStateAccess,
-        ISafeFileWriter safeFileWriter)
+        IAtomicFileSystem atomicFileSystem)
     {
 
         _pluginSystemLocation = pluginLocation;
@@ -49,7 +50,7 @@ internal class LinuxGameServerService : ILinuxGameServerService
         _linuxCommand = linuxCommand;
         _crazyReport = crazyReport;
         _installationStateAccess = installationStateAccess;
-        _safeFileWriter = safeFileWriter;
+        _atomicFileSystem = atomicFileSystem;
         crazyReport.SetModule(LinuxGameServerKeys.MODULE_NAME);
         _pluginUserLocation.SetUsername(LinuxGameServerKeys.USERNAME);
         _httpClient = new HttpClient();
@@ -98,21 +99,19 @@ internal class LinuxGameServerService : ILinuxGameServerService
             .Where(r => !string.IsNullOrWhiteSpace(r.TagName))
             .Select(r =>
             {
-                var match = Regex.Match(r.TagName, _regexGithubManifestTag, RegexOptions.IgnoreCase);
-                if (!match.Success)
+                if (!r.TagName.StartsWith("v", StringComparison.OrdinalIgnoreCase) || r.TagName.Length <= 1)
                     return null;
-                string version = match.Groups[0].Value;
+                string version = r.TagName.Substring(1, r.TagName.Length - 1);
                 return new GithubReleaseVersionResponse()
                 {
                     Release = r,
-                    Version = Version.Parse(version)
+                    Version = NuGetVersion.Parse(version)
                 };
             })
             .Where(x => x != null)
             .OrderByDescending(x => x!.Version)!;
     }
 
-    private string _regexGithubManifestTag = @"^.+-v(\d+\.\d+\.\d+)$";
     public async Task<ICollection<GameManifestEntity>?> GetAvailableGames(CancellationToken ct = default)
     {
         // TODO: SUPPORT PRODUCTION VS DEV
@@ -143,7 +142,7 @@ internal class LinuxGameServerService : ILinuxGameServerService
         // _safeFileWriter
 
         var releases = await GetReleasesVersions();
-        var latestRelease = releases.FirstOrDefault(p => p.Release.TagName.StartsWith("registry-v"));
+        var latestRelease = releases.FirstOrDefault();
         // TODO: Throw if latestRelease = null;
         if (latestRelease == default)
         {
@@ -161,7 +160,7 @@ internal class LinuxGameServerService : ILinuxGameServerService
         var remoteManifest = await JsonSerializer.DeserializeAsync<List<GameManifestResponse>>(remote);
         var resultManifest = localManifests;
         resultManifest.AddRange(resultManifest.Where(p => !localManifests.Any(x => x.Id == p.Id)));
-        await _safeFileWriter.WriteThenCopyFileAsync(manifestDownloadTarget, JsonSerializer.Serialize(resultManifest, _jsonSerializerOptions));
+        await _atomicFileSystem.WriteAtomicAsync(manifestDownloadTarget, JsonSerializer.Serialize(resultManifest, _jsonSerializerOptions));
         //if (asset == null)
 
         // Create Multiple Release Tags

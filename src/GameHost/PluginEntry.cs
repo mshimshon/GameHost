@@ -12,9 +12,10 @@ using GameHost.Web.Pages.ViewModels;
 using LunaticPanel.Core;
 using LunaticPanel.Core.Abstraction.Circuit;
 using LunaticPanel.Core.Abstraction.DependencyInjection;
+using LunaticPanel.Core.Abstraction.Extensions;
+using LunaticPanel.Core.Abstraction.Messaging.Common;
 using LunaticPanel.Core.Abstraction.Messaging.EventBus;
 using LunaticPanel.Core.Abstraction.Plugin;
-using LunaticPanel.Core.Extensions;
 using LunaticPanel.Core.Utils.Logging;
 using MedihatR;
 using MedihatR.Configuraions.Enums;
@@ -109,7 +110,7 @@ public class PluginEntry : PluginBase, IPlugin
         await eventBus.PublishDatalessAsync(GameHostKeys.Events.ON_AFTER_RUNTIME_INITIALIZATION);
     }
 
-    public override string[] GetMyPackageKeys() => typeof(PluginKeys).Assembly.ScanKeyPackageForKeys();
+    public override MessageKey[] GetMyPackageKeys() => typeof(PluginKeys).Assembly.ScanKeyPackageForKeys();
     public override void CheckFeatureDegradation(Func<string, bool> isBusAvailable)
     {
 

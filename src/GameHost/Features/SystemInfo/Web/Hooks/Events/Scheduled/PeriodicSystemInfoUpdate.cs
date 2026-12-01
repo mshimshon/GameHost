@@ -3,7 +3,7 @@ using GameHost.Features.SystemInfo.Infrastructure.Configurations;
 using GameHost.Keys.Features;
 using LunaticPanel.Core.Abstraction.Messaging.EventScheduledBus;
 using LunaticPanel.Core.Abstraction.Tools.EventScheduler;
-using LunaticPanel.Core.Extensions;
+using LunaticPanel.Core.Abstraction.Extensions;
 using LunaticPanel.Core.Utils.Abstraction.Logging;
 using StatePulse.Net;
 

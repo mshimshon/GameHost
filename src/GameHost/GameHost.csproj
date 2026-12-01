@@ -20,8 +20,6 @@
   <ItemGroup>
 	<PackageReference Include="LunaticPanel.Core" PrivateAssets="false" />
 	<PackageReference Include="LunaticPanel.Core.Abstraction" PrivateAssets="false" />
-    <PackageReference Include="LunaticPanel.Core.Extensions" PrivateAssets="false" />
-    <PackageReference Include="LunaticPanel.Core.Utils" />
     <PackageReference Include="LunaticPanel.Engine.Keys" PrivateAssets="false" />
     <PackageReference Include="Microsoft.AspNetCore.Components" />
 	<PackageReference Include="Microsoft.Extensions.Logging" />

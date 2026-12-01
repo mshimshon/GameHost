@@ -2,7 +2,7 @@
 using GameHost.Keys.Features;
 using LunaticPanel.Core.Abstraction.Messaging.Common;
 using LunaticPanel.Core.Abstraction.Messaging.QuerySystem;
-using LunaticPanel.Core.Extensions;
+using LunaticPanel.Core.Abstraction.Extensions;
 using StatePulse.Net;
 
 namespace GameHost.Features.LinuxGameServer.Web.Hooks.Queries;

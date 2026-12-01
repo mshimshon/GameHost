@@ -1,5 +1,5 @@
 ﻿using LunaticPanel.Core.Abstraction.Messaging.QuerySystem;
-using LunaticPanel.Core.Extensions;
+using LunaticPanel.Core.Abstraction.Extensions;
 using GameHost.Features.LinuxGameServer.Application.Pulses.States;
 using StatePulse.Net;
 using GameHost.Keys.Features;

@@ -10,12 +10,12 @@ using GameHost.Kernel.Abstractions.Dto;
 using GameHost.Kernel.Abstractions.Exceptions;
 using GameHost.Kernel.Abstractions.Extensions;
 using GameHost.Keys.Features;
+using LunaticPanel.Core.Abstraction.Extensions;
 using LunaticPanel.Core.Abstraction.Messaging.QuerySystem;
-using LunaticPanel.Core.Extensions;
+using LunaticPanel.Core.Abstraction.Plugin;
+using LunaticPanel.Core.Utils.Abstraction.IO;
 using LunaticPanel.Core.Utils.Abstraction.LinuxCommand;
 using LunaticPanel.Core.Utils.Abstraction.Logging;
-using LunaticPanel.Core.Utils.Abstraction.Plugin.Location;
-using LunaticPanel.Core.Utils.Abstraction.SafeFileWriter;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 namespace GameHost.Features.Lifecycle.Infrastructure.Services;
@@ -24,7 +24,7 @@ internal class LifecycleServices : ILifecycleServices, IGameInfoService, IStartu
 {
     private readonly IQueryBus _queryBus;
     private readonly ILinuxCommand _linuxCommand;
-    private readonly ISafeFileWriter _safeFileWriter;
+    private readonly IAtomicFileSystem _atomicFileSystem;
     private readonly IPluginUserLocation _pluginUserLocation;
     private readonly IPluginSystemLocation _pluginSystemLocation;
     private readonly ICrazyReport _crazyReport;
@@ -44,13 +44,13 @@ internal class LifecycleServices : ILifecycleServices, IGameInfoService, IStartu
     public LifecycleServices(IQueryBus queryBus,
         ILinuxCommand linuxCommand,
 
-        ISafeFileWriter safeFileWriter,
+        IAtomicFileSystem atomicFileSystem,
         IPluginLocation pluginLocation,
         ICrazyReport<LifecycleServices> crazyReport)
     {
         _queryBus = queryBus;
         _linuxCommand = linuxCommand;
-        _safeFileWriter = safeFileWriter;
+        _atomicFileSystem = atomicFileSystem;
         _pluginUserLocation = pluginLocation;
         _pluginSystemLocation = pluginLocation;
         _crazyReport = crazyReport;
@@ -215,7 +215,7 @@ internal class LifecycleServices : ILifecycleServices, IGameInfoService, IStartu
                 Value = p.Value
             });
             var json = JsonSerializer.Serialize(toWriteList, _jsonSerializerConfiguration);
-            await _safeFileWriter.WriteThenCopyFileAsync(userStartUpParamFile, json, ct, $"{LinuxGameServerKeys.USERNAME}:{LinuxGameServerKeys.USERNAME}", "755");
+            await _atomicFileSystem.WriteAtomicAsync(userStartUpParamFile, json, ct, $"{LinuxGameServerKeys.USERNAME}:{LinuxGameServerKeys.USERNAME}", "755");
         }
         catch (Exception ex)
         {

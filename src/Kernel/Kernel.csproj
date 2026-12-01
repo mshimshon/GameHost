@@ -14,9 +14,7 @@
 	</PropertyGroup>
 	
 	<ItemGroup>
-		<PackageReference Include="LunaticPanel.Core.Utils.Abstraction" />
 		<PackageReference Include="LunaticPanel.Engine.Keys" PrivateAssets="false" />
-		<PackageReference Include="LunaticPanel.Core.Extensions" PrivateAssets="false" />
 		<PackageReference Include="Microsoft.Extensions.Logging" />
 		<PackageReference Include="StatePulse.Net" />
 		<PackageReference Include="Medihater" />

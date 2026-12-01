@@ -1,5 +1,5 @@
 ﻿using LunaticPanel.Core.Abstraction.Messaging.EventBus;
-using LunaticPanel.Core.Extensions;
+using LunaticPanel.Core.Abstraction.Extensions;
 using GameHost.Features.SystemInfo.Application.Pulses.Actions;
 using GameHost.Features.SystemInfo.Application.Pulses.States;
 using StatePulse.Net;

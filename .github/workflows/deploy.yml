@@ -86,8 +86,8 @@ jobs:
           body_path: "/tmp/artifacts/output/_.${{ steps.version_control.outputs.version_next }}.md"
           prerelease: ${{ contains(steps.version_control.outputs.version_next, '-') }}
           files: |
-            /tmp/artifacts/output/GameHost.${{ steps.version_control.outputs.version_next }}.lpkg
-            /tmp/artifacts/output/GameHost.Keys.${{ steps.version_control.outputs.version_next }}.nupkg
+            /tmp/artifacts/output/*.lpkg
+            /tmp/artifacts/output/*.nupkg
 
       - name: Push all NuGet packages with retry
         uses: nick-invision/retry@v2

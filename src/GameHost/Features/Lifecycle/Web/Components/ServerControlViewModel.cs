@@ -8,7 +8,7 @@ using GameHost.Keys.Features;
 using LunaticPanel.Core.Abstraction.Tools;
 using LunaticPanel.Core.Abstraction.Widgets;
 using LunaticPanel.Core.Utils.Abstraction.Logging;
-using LunaticPanel.Core.Utils.Abstraction.Plugin.Location;
+using LunaticPanel.Core.Abstraction.Plugin;
 using StatePulse.Net;
 
 namespace GameHost.Features.Lifecycle.Web.Components;

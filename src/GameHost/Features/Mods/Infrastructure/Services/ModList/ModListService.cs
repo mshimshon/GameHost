@@ -9,11 +9,11 @@ using GameHost.Kernel.Abstractions.Exceptions;
 using GameHost.Kernel.Abstractions.Mediator.Exceptions;
 using GameHost.Keys.Features;
 using LunaticPanel.Core.Abstraction.Messaging.QuerySystem;
-using LunaticPanel.Core.Extensions;
+using LunaticPanel.Core.Abstraction.Extensions;
 using LunaticPanel.Core.Utils.Abstraction.LinuxCommand;
 using LunaticPanel.Core.Utils.Abstraction.Logging;
-using LunaticPanel.Core.Utils.Abstraction.Plugin.Location;
-using LunaticPanel.Core.Utils.Abstraction.SafeFileWriter;
+using LunaticPanel.Core.Abstraction.Plugin;
+using LunaticPanel.Core.Utils.Abstraction.IO;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
@@ -23,7 +23,7 @@ namespace GameHost.Features.Mods.Infrastructure.Services.ModList;
 internal sealed class ModListService : IModListService
 {
     private readonly IPluginUserLocation _pluginUserLocation;
-    private readonly ISafeFileWriter _safeFileWriter;
+    private readonly IAtomicFileSystem _atomicFileSystem;
     private readonly ILinuxCommand _linuxCommand;
     private readonly IQueryBus _queryBus;
     private readonly ICrazyReport<ModListService> _crazyReport;
@@ -34,11 +34,11 @@ internal sealed class ModListService : IModListService
         WriteIndented = true
     };
 
-    public ModListService(IPluginLocation pluginLocation, ISafeFileWriter safeFileWriter,
+    public ModListService(IPluginLocation pluginLocation, IAtomicFileSystem atomicFileSystem,
         ILinuxCommand linuxCommand, IQueryBus queryBus, ICrazyReport<ModListService> crazyReport)
     {
         _pluginUserLocation = pluginLocation;
-        _safeFileWriter = safeFileWriter;
+        _atomicFileSystem = atomicFileSystem;
         _linuxCommand = linuxCommand;
         _queryBus = queryBus;
         _crazyReport = crazyReport;
@@ -162,7 +162,7 @@ internal sealed class ModListService : IModListService
             var toCommit = modListEntity.MapToInfrastructure();
             var json = JsonSerializer.Serialize(toCommit, _serializerOption);
             await File.WriteAllTextAsync(tmp, json, ct);
-            await _safeFileWriter.WriteThenCopyFileAsync(filename, json, ct);
+            await _atomicFileSystem.WriteAtomicAsync(filename, json, ct);
         }
         catch (OperationCanceledException ex)
         {
@@ -274,7 +274,7 @@ internal sealed class ModListService : IModListService
         }
         try
         {
-            await _safeFileWriter.WriteThenCopyFileAsync(filename, id.ToString()!, ct);
+            await _atomicFileSystem.WriteAtomicAsync(filename, id.ToString()!, ct);
         }
         catch (OperationCanceledException)
         {

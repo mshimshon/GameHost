@@ -14,7 +14,7 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="LunaticPanel.Core.Utils.Abstraction" />
+		<PackageReference Include="LunaticPanel.Core.Abstraction" />
 		<PackageReference Include="StatePulse.Net.Abstractions" />
 	</ItemGroup>
 

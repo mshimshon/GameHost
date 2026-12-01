@@ -58,6 +58,11 @@ jobs:
           echo "/root/.dotnet/tools" >> $GITHUB_PATH
           mkdir -p /tmp/artifacts/output
 
+      - name: Installing Packing Tool!
+        shell: bash
+        run: |
+          dotnet tool install -g LunaticPanel.Package.Tool --prerelease
+          which lpkg-cli || true
 
       - name: Calculating Versions
         id: version_control

@@ -6,7 +6,7 @@ using GameHost.Features.SystemInfo.Infrastructure.Payloads.Response.Mapping;
 using GameHost.Keys.Features;
 using LunaticPanel.Core.Utils.Abstraction.LinuxCommand;
 using LunaticPanel.Core.Utils.Abstraction.Logging;
-using LunaticPanel.Core.Utils.Abstraction.Plugin.Location;
+using LunaticPanel.Core.Abstraction.Plugin;
 
 namespace GameHost.Features.SystemInfo.Infrastructure.Services;
 

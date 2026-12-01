@@ -1,41 +1,95 @@
 {
     "version": "0.2.0",
-    "configurations": [
+    "inputs": [
         {
-            "name": "GameHost (Skip Services)",
-            "type": "coreclr",
-            "request": "launch",
-            "preLaunchTask": "publish_debugtool",
-            "program": "${workspaceFolder}/../LunaticPanel/tools/LunaticPanel.DebugTool/bin/Debug/net10.0/win-x64/LunaticPanel.DebugTool.dll",
-            "args": [
-                "--deploy",
-                "--debug",
-                "--auto-kill",
-                "--open-shell",
-                "--auto-kill",
-                "--no-interaction"
+            "id": "deployType",
+            "type": "pickString",
+            "description": "Select deployment type",
+            "options": [
+                "Hot Reload (Maintain Same Instance)",
+                "Full Rebuild",
             ],
-            "cwd": "${workspaceFolder}/src",
-            "console": "internalConsole",
-            "stopAtEntry": false
+            "default": "Hot Reload (Maintain Same Instance)"
         },
         {
-            "name": "GameHost",
-            "type": "coreclr",
-            "request": "launch",
-            "preLaunchTask": "publish_debugger",
-            "program": "${workspaceFolder}/../LunaticPanel/tools/LunaticPanel.DebugTool/bin/Debug/net10.0/win-x64/LunaticPanel.DebugTool.dll",
-            "args": [
-                "--deploy",
-                "--debug",
-                "--auto-kill",
-                "--open-shell",
-                "--auto-kill",
-                "--no-interaction"
+            "id": "deployService",
+            "type": "pickString",
+            "description": "Select Service type",
+            "options": [
+                {
+                    "label": "Lunatic Panel",
+                    "value": "LunaticPanel.Hybrid.Web"
+                },
             ],
-            "cwd": "${workspaceFolder}/src",
-            "console": "internalConsole",
-            "stopAtEntry": false
+            "default": "LunaticPanel.Hybrid.Web"
+        }
+    ],
+    "configurations": [
+        {
+            "name": "Start Debugging",
+            "type": "coreclr",
+            "preLaunchTask": "${input:deployType}",
+            // "postDebugTask": "Shutdown WSL",
+            "request": "attach",
+            "processName": "${input:deployService}",
+            "requireExactSource": false,
+            "justMyCode": false,
+            "suppressJITOptimizations": true,
+            "sourceLinkOptions": {
+                "*": {
+                    "enabled": false
+                }
+            },
+            "logging": {
+                "moduleLoad": true,
+                "diagnosticsLog": {
+                    "debugEngineAPITracing": "all",
+                    "protocolMessages": true
+                }
+            },
+            "pipeTransport": {
+                "pipeCwd": "${workspaceRoot}",
+                "pipeProgram": "wsl.exe",
+                "pipeArgs": [
+                    "-d",
+                    "lpcli_deploy",
+                    "-u",
+                    "root"
+                ],
+                "quoteArgs": false,
+                "debuggerPath": "/opt/vsdbg/vsdbg"
+            }
+        },
+        {
+            "name": "Attach Debugger",
+            "type": "coreclr",
+            "request": "attach",
+            "processName": "${input:deployService}",
+            "requireExactSource": false,
+            "sourceLinkOptions": {
+                "*": {
+                    "enabled": false
+                }
+            },
+            "logging": {
+                "moduleLoad": true,
+                "diagnosticsLog": {
+                    "debugEngineAPITracing": "all",
+                    "protocolMessages": true
+                }
+            },
+            "pipeTransport": {
+                "pipeCwd": "${workspaceRoot}",
+                "pipeProgram": "wsl.exe",
+                "pipeArgs": [
+                    "-d",
+                    "lpcli_deploy",
+                    "-u",
+                    "root"
+                ],
+                "quoteArgs": false,
+                "debuggerPath": "/opt/vsdbg/vsdbg"
+            }
         }
     ]
 }

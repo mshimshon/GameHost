@@ -10,18 +10,157 @@
     ],
     "tasks": [
         {
-            "label": "publish_debugtool",
+            "label": "Clean Solution",
+            "type": "shell",
+            "command": "dotnet",
+            "args": [
+                "clean",
+                "${workspaceFolder}/src/GameHost.slnx",
+            ],
+            "problemMatcher": []
+        },
+        {
+            "label": "Build Solution",
+            "type": "shell",
+            "command": "dotnet",
+            "args": [
+                "build",
+                "${workspaceFolder}/src/GameHost.slnx",
+            ],
+            "problemMatcher": []
+        },
+        {
+            "label": "Publish Solution",
+            "type": "shell",
+            "command": "dotnet", // dotnet publish "C:\Users\Administrator\source\repos\GameHost\src\GameHost\GameHost.csproj" -c Debug -r linux-x64 -o "C:\Users\Administrator\source\repos\GameHost\.bin\publish" /p:Optimize=false /p:Configuration=Debug /p:DebugType=portable /p:CopyOutputSymbolsToPublishDirectory=true /p:InformationalVersion="1.0.0-preview.2" /p:Version="1.0.0-preview.2" /p:FileVersion=1.0.0 /p:AssemblyVersion=1.0.0
+            "args": [
+                "publish",
+                "${workspaceFolder}/src/GameHost.slnx",
+            ],
+            "problemMatcher": []
+        },
+        {
+            "label": "Hot Reload (Maintain Same Instance)",
+            "dependsOrder": "sequence",
+            "dependsOn": [
+                "LPCLI with Plugins (Hot Reload)",
+                "Install VSCODE Debugger",
+                "Open Panel Logging"
+            ],
+            "problemMatcher": []
+        },
+        {
+            "label": "Full Rebuild",
+            "dependsOrder": "sequence",
+            "dependsOn": [
+                "LPCLI with Plugins (Full Build)",
+                "Install VSCODE Debugger",
+                "Open Panel Logging",
+                "Open LunaPackage Server Logging"
+            ],
+            "problemMatcher": []
+        },
+        {
+            "label": "Install VSCODE Debugger",
+            "type": "process",
+            "command": "wsl",
+            "args": [
+                "-d",
+                "lpcli_deploy",
+                "-u",
+                "root",
+                "--",
+                "bash",
+                "-c",
+                "apt install curl -y && mkdir -p /opt/vsdbg &&curl -sSL https://aka.ms/getvsdbgsh | /bin/bash /dev/stdin -v latest -l /opt/vsdbg"
+            ],
+            "problemMatcher": [],
+            "presentation": {
+                "close": true
+            }
+        },
+        {
+            "label": "LPCLI with Plugins (Hot Reload)",
+            "command": "lpcli",
+            "type": "shell",
+            "dependsOrder": "sequence",
+            "dependsOn": [
+                "Install DebugTool"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}/src"
+            },
+            "args": [
+                "--deploy",
+                "--debug",
+                "--no-open",
+                "--close-cli",
+                "--hot-reload",
+                "--no-interaction"
+            ],
+            "problemMatcher": "$msCompile"
+        },
+        {
+            "label": "LPCLI with Plugins (Full Build)",
+            "command": "lpcli",
+            "type": "shell",
+            "dependsOrder": "sequence",
+            "dependsOn": [
+                "Install DebugTool"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}/src"
+            },
+            "args": [
+                "--deploy",
+                "--debug",
+                "--clean",
+                "--auto-kill",
+                "--no-open",
+                "--close-cli",
+                "--skip-wsl",
+                "--no-interaction"
+            ],
+            "problemMatcher": "$msCompile"
+        },
+        {
+            "label": "Install DebugTool",
             "command": "dotnet",
             "type": "shell",
             "args": [
-                "publish",
-                "${workspaceFolder}/../LunaticPanelaa/tools/LunaticPanel.DebugTool/LunaticPanel.DebugTool.csproj",
-                "-c",
-                "Debug",
-                "--self-contained",
-                "true",
+                "tool",
+                "install",
+                "--global",
+                "LunaticPanel.DebugTool",
+                "--prerelease",
             ],
             "problemMatcher": "$msCompile"
+        },
+        {
+            "label": "Shutdown WSL",
+            "type": "process",
+            "command": "wsl",
+            "args": [
+                "--terminate",
+                "lpcli_deploy"
+            ],
+            "problemMatcher": [],
+            "presentation": {
+                "close": true
+            }
+        },
+        {
+            "label": "Delete WSL",
+            "type": "process",
+            "command": "wsl",
+            "args": [
+                "--unregister",
+                "lpcli_deploy"
+            ],
+            "problemMatcher": [],
+            "presentation": {
+                "close": true
+            }
         },
         {
             "label": "Publish GameHost Plugin",
@@ -100,6 +239,44 @@
             "dependsOn": [
                 "Install Debug Tool"
             ]
+        },
+        {
+            "label": "Open Panel Logging",
+            "type": "shell",
+            "command": "wsl",
+            "args": [
+                "-d",
+                "lpcli_deploy",
+                "-u",
+                "root",
+                "--",
+                "script",
+                "-qefc",
+                "journalctl -u lunaticpanel -n 1000 -f -o cat",
+                "/dev/null"
+            ],
+            "problemMatcher": {
+                "owner": "custom",
+                "pattern": {
+                    "regexp": "^__never_matches__$"
+                },
+                "background": {
+                    "activeOnStart": true,
+                    "beginsPattern": "^__never_matches__$",
+                    "endsPattern": "."
+                }
+            },
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated",
+                "clear": true,
+                "showReuseMessage": false,
+                "group": "Lunatic Panel Server"
+            },
+            "isBackground": true,
+            "runOptions": {
+                "instanceLimit": 1
+            }
         },
         {
             "label": "publish_plugins_noservices",

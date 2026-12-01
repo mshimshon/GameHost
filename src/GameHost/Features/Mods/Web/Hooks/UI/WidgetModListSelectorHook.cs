@@ -4,12 +4,12 @@ using GameHost.Kernel.Abstractions.Services.HostStateHookService;
 using GameHost.Kernel.Services.HostStateHookService;
 using LunaticPanel.Core.Abstraction.Messaging.EngineBus;
 using LunaticPanel.Core.Abstraction.Tools;
-using LunaticPanel.Core.Extensions;
+using LunaticPanel.Core.Abstraction.Extensions;
 using LunaticPanel.Engine.Keys.UI;
 
 namespace GameHost.Features.Mods.Web.Hooks.UI;
 
-[EngineBusKey(DashboardKeys.UI.GetWidgets)]
+[EngineBusKey(DashboardKeys.UI.GET_WIDGETS)]
 internal class WidgetModListSelectorHook : HostStateHookBase, IEngineBusHandler
 {
 
