@@ -30,6 +30,8 @@ internal class LinuxGameServerService : ILinuxGameServerService
     private const string MOCK_FOLDER = "mockup";
     private const string MOCK_INSTALLER_FOLDER = "installers";
     private readonly HttpClient _httpClient;
+    private readonly Uri _baseUpdateUrl;
+    private readonly Uri _baseGithubReleaseUrl;
     private JsonSerializerOptions _jsonSerializerOptions = new()
     {
         AllowTrailingCommas = true,
@@ -54,7 +56,9 @@ internal class LinuxGameServerService : ILinuxGameServerService
         crazyReport.SetModule(LinuxGameServerKeys.MODULE_NAME);
         _pluginUserLocation.SetUsername(LinuxGameServerKeys.USERNAME);
         _httpClient = new HttpClient();
-
+        _baseUpdateUrl = new Uri("https://gamehost.mshimshon.com/release/");
+        _baseGithubReleaseUrl = new Uri("https://github.com/mshimshon/GameHost.Games/releases/download/");
+        // https://github.com/mshimshon/GameHost.Games/releases/download/v0.1.0-preview.1/manifests.json
     }
     private async Task<string?> GetManifestFromArchiveAsync(string archive, string file)
     {
@@ -95,6 +99,7 @@ internal class LinuxGameServerService : ILinuxGameServerService
         releases = await clientResult;
         _crazyReport.Report($"Github Release Status {clientResult.Status}");
         _crazyReport.Report($"Latest Release Result ? {releases.Count}");
+
         return releases
             .Where(r => !string.IsNullOrWhiteSpace(r.TagName))
             .Select(r =>
@@ -140,36 +145,15 @@ internal class LinuxGameServerService : ILinuxGameServerService
             localManifests.Add(manifest);
         }
         // _safeFileWriter
-
-        var releases = await GetReleasesVersions();
-        var latestRelease = releases.FirstOrDefault();
-        // TODO: Throw if latestRelease = null;
-        if (latestRelease == default)
-        {
-            _crazyReport.ReportError("Github Latest Release registry-v not found.");
-            throw new CouldNotDownloadManifestException(_crazyReport);
-        }
-        var manifestListAsset = latestRelease.Release.Assets.FirstOrDefault(a => string.Equals(a.Name, "manifests.json", StringComparison.OrdinalIgnoreCase));
-        if (manifestListAsset == default)
-        {
-            _crazyReport.ReportError("Github Latest Release registry-v manifest list not found.");
-            throw new CouldNotDownloadManifestException(_crazyReport);
-        }
-
-        await using Stream remote = await _httpClient.GetStreamAsync(manifestListAsset.BrowserDownloadUrl);
+        string versions = await _httpClient.GetStringAsync(new Uri(_baseUpdateUrl, "registry.txt"));
+        var mapping = versions.Split(',').ToDictionary(p => p.Split(':')[0], p => p.Split(':')[1]);
+        var latestRelease = mapping["_"];
+        var manifestUrl = new Uri(_baseGithubReleaseUrl, $"v{latestRelease}/manifest.json");
+        await using Stream remote = await _httpClient.GetStreamAsync(manifestUrl);
         var remoteManifest = await JsonSerializer.DeserializeAsync<List<GameManifestResponse>>(remote);
         var resultManifest = localManifests;
         resultManifest.AddRange(resultManifest.Where(p => !localManifests.Any(x => x.Id == p.Id)));
         await _atomicFileSystem.WriteAtomicAsync(manifestDownloadTarget, JsonSerializer.Serialize(resultManifest, _jsonSerializerOptions));
-        //if (asset == null)
-
-        // Create Multiple Release Tags
-        // ConsoleName-v1.1.1 Each Build that specific project
-        // Fully Self Contained Dotnet Release
-        // Another Tag is required -> query-v1.1.1 which will compile all manifest.json of each projects into manifests.json and each dep_debian_X_common.json
-        // Once Release is complete this code will retrive all Manifests and dependencies for the given OS.
-
-
         try
         {
             _crazyReport.Report("Reading Available Game Manifest...");
@@ -269,24 +253,16 @@ internal class LinuxGameServerService : ILinuxGameServerService
         }
         else
         {
-            var releases = await GetReleasesVersions();
-            var latestRelease = releases.FirstOrDefault(p => p.Release.TagName.StartsWith($"{installerName}-v", StringComparison.OrdinalIgnoreCase));
-            // TODO: Throw if latestRelease = null;
-            if (latestRelease == default)
-            {
-                _crazyReport.ReportError($"Github Latest Release {installerName}-v not found.");
+            string versions = await _httpClient.GetStringAsync(new Uri(_baseUpdateUrl, "registry.txt"));
+
+            var mapping = versions.Split(',').ToDictionary(p => p.Split(':')[0], p => p.Split(':')[1]);
+            if (!mapping.ContainsKey(installerName))
                 throw new CouldNotDownloadInstallerException(_crazyReport);
-            }
-            var manifestListAsset = latestRelease.Release.Assets
-                .Where(p => p.Name.StartsWith(installerName, StringComparison.OrdinalIgnoreCase))
-                .FirstOrDefault(p => p.Name.EndsWith("tar.gz", StringComparison.OrdinalIgnoreCase));
-            if (manifestListAsset == default)
-            {
-                _crazyReport.ReportError($"Github Latest Release {installerName}-v manifest list not found.");
-                throw new CouldNotDownloadInstallerException(_crazyReport);
-            }
-            _crazyReport.ReportInfo($"Downloading Installer from {manifestListAsset.BrowserDownloadUrl}.");
-            await using Stream remote = await _httpClient.GetStreamAsync(manifestListAsset.BrowserDownloadUrl);
+
+            var latestRelease = mapping[installerName];
+            var installerUrl = new Uri(_baseGithubReleaseUrl, $"{installerName}-v{latestRelease}/{installerName}.{latestRelease}.tar.gz");
+            _crazyReport.ReportInfo($"Downloading Installer from {installerUrl}.");
+            await using Stream remote = await _httpClient.GetStreamAsync(installerUrl);
             await using FileStream file = File.Create(targetLocationDownload);
             await remote.CopyToAsync(file);
             File.Move(targetLocationDownload, targetLocation, true);
