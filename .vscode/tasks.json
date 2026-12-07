@@ -96,6 +96,7 @@
                 "--no-open",
                 "--close-cli",
                 "--hot-reload",
+                "--preview",
                 "--no-interaction"
             ],
             "problemMatcher": "$msCompile"
@@ -118,6 +119,7 @@
                 "--auto-kill",
                 "--no-open",
                 "--close-cli",
+                "--preview",
                 "--skip-wsl",
                 "--no-interaction"
             ],
@@ -207,7 +209,8 @@
                 "tool",
                 "install",
                 "--global",
-                "LunaticPanel.Package.Tool"
+                "LunaticPanel.Package.Tool",
+                "--prerelease"
             ],
             "problemMatcher": "$msCompile"
         },
@@ -219,26 +222,10 @@
                 "tool",
                 "install",
                 "--global",
-                "LunaticPanel.DebugTool"
+                "LunaticPanel.DebugTool",
+                "--prerelease"
             ],
             "problemMatcher": "$msCompile"
-        },
-        {
-            "label": "publish_debugger",
-            "command": "lpcli",
-            "type": "shell",
-            "args": [
-                "--no-interaction",
-                "--deploy",
-                "--clean",
-                "--close-cli",
-                "--debug",
-                "--open-shell"
-            ],
-            "problemMatcher": "$msCompile",
-            "dependsOn": [
-                "Install Debug Tool"
-            ]
         },
         {
             "label": "Open Panel Logging",
@@ -277,23 +264,6 @@
             "runOptions": {
                 "instanceLimit": 1
             }
-        },
-        {
-            "label": "publish_plugins_noservices",
-            "command": "lpcli",
-            "type": "shell",
-            "args": [
-                "--no-interaction",
-                "--deploy",
-                "--clean",
-                "--close-cli",
-                "--debug",
-                "--open-shell"
-            ],
-            "problemMatcher": "$msCompile",
-            "dependsOn": [
-                "Install Debug Tool"
-            ]
         },
         {
             "label": "Act Workflow Build",

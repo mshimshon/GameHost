@@ -10,18 +10,6 @@
                 "Full Rebuild",
             ],
             "default": "Hot Reload (Maintain Same Instance)"
-        },
-        {
-            "id": "deployService",
-            "type": "pickString",
-            "description": "Select Service type",
-            "options": [
-                {
-                    "label": "Lunatic Panel",
-                    "value": "LunaticPanel.Hybrid.Web"
-                },
-            ],
-            "default": "LunaticPanel.Hybrid.Web"
         }
     ],
     "configurations": [
@@ -31,7 +19,7 @@
             "preLaunchTask": "${input:deployType}",
             // "postDebugTask": "Shutdown WSL",
             "request": "attach",
-            "processName": "${input:deployService}",
+            "processName": "dotnet",
             "requireExactSource": false,
             "justMyCode": false,
             "suppressJITOptimizations": true,
@@ -61,10 +49,41 @@
             }
         },
         {
+            "name": "Attach Debugger (Dotnet)",
+            "type": "coreclr",
+            "request": "attach",
+            "processName": "dotnet",
+            "requireExactSource": false,
+            "sourceLinkOptions": {
+                "*": {
+                    "enabled": false
+                }
+            },
+            "logging": {
+                "moduleLoad": true,
+                "diagnosticsLog": {
+                    "debugEngineAPITracing": "all",
+                    "protocolMessages": true
+                }
+            },
+            "pipeTransport": {
+                "pipeCwd": "${workspaceRoot}",
+                "pipeProgram": "wsl.exe",
+                "pipeArgs": [
+                    "-d",
+                    "lpcli_deploy",
+                    "-u",
+                    "root"
+                ],
+                "quoteArgs": false,
+                "debuggerPath": "/opt/vsdbg/vsdbg"
+            }
+        },
+        {
             "name": "Attach Debugger",
             "type": "coreclr",
             "request": "attach",
-            "processName": "${input:deployService}",
+            "processName": "${command:pickRemoteProcess}",
             "requireExactSource": false,
             "sourceLinkOptions": {
                 "*": {

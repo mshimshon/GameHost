@@ -1,13 +1,32 @@
 services:
-  - import_from: "../../LunaticPanel/src/lpcli-compose.yml"  # import all lunatic panel services.
+    - service_name: "lunaticpanel"
+      startup_parameters: "--urls \"http://localhost:10001;\""
+      exec_start: "/usr/bin/dotnet /srv/lunaticpanel/LunaticPanel.Hybrid.Web.dll"
+      working_dir: "/srv/lunaticpanel"
+      description: "Lunatic Panel dashboard hosting."
+      environment:
+        - "ASPNETCORE_ENVIRONMENT=Development"
+        - "LP_WAIT_FOR_DEBUGGER=true" # Force panel to await attached debugger
+        - "LP_UPGRADE_AUTO_RESTART=false" # Disable Panel Auto-Restart After Update.
+        - "LP_UPGRADE_INSTALL_DISABLED=true" # disbale panel upgrade auto install.
+        - "DOTNET_ENABLE_DIAGNOSTICS=1" # Open up the core diagnostics server pipeline
+        - "DOTNET_EnableDiagnostics_Debugger=1" # Explicitly keep debugger subsystem hook active
+        - "DOTNET_EnableDiagnostics_IPC=1" # Unblock Linux named pipes/inter-process communication
+        - "DOTNET_MODIFIABLE_ASSEMBLIES=debug" # Preserve dynamic assembly structure for injection
+        - "DOTNET_JITMinOpts=1" # Kill JIT loop flattening and code inlining optimizations
+        - "DOTNET_ZapDisable=1" # Prevent loading pre-compiled NGen framework images
+        - "DOTNET_ReadyToRun=0" # Bypass cached ahead-of-time optimized binary layers
+        - "DOTNET_TieredCompilation=0" # Stop background runtime code re-optimization sweeps
+        - "DOTNET_TieredPGO=0" # Turn off aggressive Profile-Guided dynamic optimizations
+        - "DOTNET_HotReload_Enabled=0" # Lock engine metadata tables into live-editable states
+      show: true
 
 plugins:
-  - import_from: "../../LunaticPanel/plugins/lpcli-compose.yml"  # Import all official panel shipped plugins
   - dotnet_project: "./GameHost/GameHost.csproj"
     enabled: true
     version: "0.1.0-preview.1"
-post_processing:
 
+post_processing:
   - command: "if ! id -u lgsm >/dev/null 2>&1; then useradd -m -d /home/lgsm -s /usr/sbin/nologin lgsm; fi" # PreCreate LGSM Username
   - import_from: "../../LunaticPanel/src/lpcli-compose.yml"  # Import Lunatic Panel PP
   - import_from: "../../GameHost.Games/lpcli-compose.yml"  # Import Setup Game Server Libs

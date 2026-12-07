@@ -18,6 +18,7 @@
 mono_crash.*
 docs/node_modules/
 # Build results
+.github/[lL]lm/
 [Dd]ebug/
 [Dd]ebugPublic/
 [Rr]elease/

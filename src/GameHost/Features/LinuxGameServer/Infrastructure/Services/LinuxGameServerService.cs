@@ -4,6 +4,7 @@ using GameHost.Features.LinuxGameServer.Infrastructure.Services.Exceptions;
 using GameHost.Features.LinuxGameServer.Infrastructure.Services.Payloads.Responses;
 using GameHost.Features.LinuxGameServer.Infrastructure.Services.Payloads.Responses.Mapping;
 using GameHost.Keys.Features;
+using LunaticPanel.Core.Abstraction.Extensions;
 using LunaticPanel.Core.Abstraction.Plugin;
 using LunaticPanel.Core.Utils.Abstraction.IO;
 using LunaticPanel.Core.Utils.Abstraction.LinuxCommand;
@@ -32,15 +33,7 @@ internal class LinuxGameServerService : ILinuxGameServerService
     private readonly HttpClient _httpClient;
     private readonly Uri _baseUpdateUrl;
     private readonly Uri _baseGithubReleaseUrl;
-    private JsonSerializerOptions _jsonSerializerOptions = new()
-    {
-        AllowTrailingCommas = true,
-        PropertyNameCaseInsensitive = true,
-        ReferenceHandler = ReferenceHandler.IgnoreCycles,
-#if DEBUG
-        WriteIndented = true
-#endif
-    };
+
     public LinuxGameServerService(IPluginLocation pluginLocation,
         ILinuxCommand linuxCommand,
         ICrazyReport<LinuxGameServerService> crazyReport, IStateAccessor<Application.Pulses.States.InstallationState> installationStateAccess,
@@ -135,7 +128,7 @@ internal class LinuxGameServerService : ILinuxGameServerService
                 _crazyReport.ReportWarning($"'{file}' Manifest Not Found (config/manifest.json).");
                 continue;
             }
-            GameManifestResponse? manifest = JsonSerializer.Deserialize<GameManifestResponse>(json, _jsonSerializerOptions)!;
+            GameManifestResponse? manifest = JsonSerializer.Deserialize<GameManifestResponse>(json, JsonCommonExt.Options)!;
             if (manifest == default)
             {
                 _crazyReport.ReportWarning($"'{file}' Manifest Invalid.");
@@ -146,23 +139,20 @@ internal class LinuxGameServerService : ILinuxGameServerService
         }
         // _safeFileWriter
         string versions = await _httpClient.GetStringAsync(new Uri(_baseUpdateUrl, "registry.txt"));
-        var mapping = versions.Split(',').ToDictionary(p => p.Split(':')[0], p => p.Split(':')[1]);
+        var mapping = versions.Split(',').ToDictionary(p => p.Split(':')[0].ClearNewLines().ClearSpaces(), p => p.Split(':')[1].ClearNewLines().ClearSpaces());
         var latestRelease = mapping["_"];
-        var manifestUrl = new Uri(_baseGithubReleaseUrl, $"v{latestRelease}/manifest.json");
-        await using Stream remote = await _httpClient.GetStreamAsync(manifestUrl);
-        var remoteManifest = await JsonSerializer.DeserializeAsync<List<GameManifestResponse>>(remote);
-        var resultManifest = localManifests;
-        resultManifest.AddRange(resultManifest.Where(p => !localManifests.Any(x => x.Id == p.Id)));
-        await _atomicFileSystem.WriteAtomicAsync(manifestDownloadTarget, JsonSerializer.Serialize(resultManifest, _jsonSerializerOptions));
+        var manifestUrl = new Uri(_baseGithubReleaseUrl, $"v{latestRelease}/manifests.json");
         try
         {
-            _crazyReport.Report("Reading Available Game Manifest...");
-            string json = File.ReadAllText(manifestDownloadTarget);
+            _crazyReport.Report("Fetching Latest Manifest from Github...");
+            await using Stream remote = await _httpClient.GetStreamAsync(manifestUrl);
             _crazyReport.Report("Deserializing Available Game Manifest...");
-            List<GameManifestResponse> response = JsonSerializer.Deserialize<List<GameManifestResponse>>(json, _jsonSerializerOptions)!;
+            var remoteManifest = await JsonSerializer.DeserializeAsync<List<GameManifestResponse>>(remote, JsonCommonExt.Options);
+            var resultManifest = localManifests;
+            resultManifest.AddRange(resultManifest.Where(p => !localManifests.Any(x => x.Id == p.Id)));
             _crazyReport.Report("Mapping Available Game Manifest...");
-            var entitesResponse = response!.Select(p => p.MapToDomain()).ToList();
-            _crazyReport.ReportInfo("{0} Available Game Server Manifest Loaded.", response.Count);
+            var entitesResponse = resultManifest!.Select(p => p.MapToDomain()).ToList();
+            _crazyReport.ReportInfo("{0} Available Game Server Manifest Loaded.", entitesResponse.Count);
             return entitesResponse;
         }
         catch (Exception ex)
