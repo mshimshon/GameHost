@@ -137,7 +137,7 @@ internal class LinuxGameServerService : ILinuxGameServerService
             }
             localManifests.Add(manifest);
         }
-        // _safeFileWriter
+        // _safeFileWr iter
         string versions = await _httpClient.GetStringAsync(new Uri(_baseUpdateUrl, "registry.txt"));
         var mapping = versions.Split(',').ToDictionary(p => p.Split(':')[0].ClearNewLines().ClearSpaces(), p => p.Split(':')[1].ClearNewLines().ClearSpaces());
         var latestRelease = mapping["_"];
