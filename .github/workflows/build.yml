@@ -10,9 +10,8 @@ on:
         description: 'Select target channel'
         required: true
         type: choice
-        default: 'preview'
+        default: 'release'
         options:
-          - preview
           - release
 
 concurrency:
@@ -31,8 +30,7 @@ jobs:
           github.event_name == 'workflow_dispatch'
           ||
           contains(github.event.head_commit.message || github.event.workflow_run.head_commit.message, 'release~')
-          ||
-          contains(github.event.head_commit.message || github.event.workflow_run.head_commit.message, 'preview~')
+
     steps:
       - name: Detect target
         id: target
