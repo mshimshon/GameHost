@@ -36,7 +36,7 @@ dotnet publish "$PLUGIN" -r linux-x64 -c Release -o "$TARGET_BUILD_DIR" \
   /p:FileVersion=$VERSION_NS \
   /p:AssemblyVersion=$MAJOR_ZERO_ZERO
 
-lpkg-cli pack \
+lpkg pack \
   --input "$TARGET_BUILD_DIR" \
   --output "/tmp/artifacts/output" \
   --version "$VERSION"
