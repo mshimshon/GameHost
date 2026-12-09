@@ -29,7 +29,7 @@ internal class SpreadGameInfoStateMiddleware : IReducerMiddleware
          */
         if (state.GetType() == typeof(GameInfoState))
         {
-            _crazyReport.ReportInfo("Detected Change for State {0} with Action {1}", state.GetType(), action.GetType());
+            _crazyReport.ReportInfo($"Detected Change for State {state.GetType().Name} with Action {action.GetType().Name}");
             await _eventBus.PublishDataAsync(LifecycleKeys.Events.GAMEINFO_STATE_CHANGED, state);
 
         }

@@ -45,10 +45,10 @@ internal class NotifyServerTransitionTimedoutEvent : IEventBusHandler
         bool instigatorIsMe = transitionState.AmInstigator;
         bool instigatorIsNotMe = !instigatorIsMe;
         bool skipMe = instigatorIsNotMe && noOneCares;
-        _crazyReport.ReportInfo("Caring Components? {0}", !noOneCares);
-        _crazyReport.ReportInfo("Instigator? {0}", instigatorIsMe);
-        _crazyReport.ReportInfo("Skip? {0}", skipMe);
-        Console.WriteLine(transitionState);
+        _crazyReport.Report($"Caring Components? {!noOneCares}");
+        _crazyReport.Report($"Instigator? {instigatorIsMe}");
+        _crazyReport.Report($"Skip? {skipMe}");
+        _crazyReport.ReportInfo($"{transitionState}");
         if (skipMe) return;
         await _notificationService.NotifyAsync($"Server {data.Transition} has timedout.", NotificationSeverity.Error); // TODO: LOCALIZE
     }

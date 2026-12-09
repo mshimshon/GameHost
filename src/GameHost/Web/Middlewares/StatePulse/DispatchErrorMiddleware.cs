@@ -18,7 +18,7 @@ internal class DispatchErrorMiddleware : IDispatcherMiddleware
     public Task BeforeDispatch(object action) => Task.CompletedTask;
     public Task OnDispatchFailure(Exception ex, object action)
     {
-        _crazyReport.ReportError(":[{0}]: {1} ", action.GetType(), ex.Message);
+        _crazyReport.ReportError($":[{action.GetType().Name}]: {ex.Message} ");
         return Task.CompletedTask;
     }
 }

@@ -111,7 +111,7 @@ internal sealed class ModListService : IModListService
     public async Task<ModListEntity?> GetAsync(Guid id, CancellationToken ct = default)
     {
         string filename = _pluginUserLocation.GetUserConfigFor(ModListKeys.MODULE_NAME, [ModListKeys.USER_SAVED_MODLIST_FOLDER_NAME], $"modlist-{id}.json");
-        _crazyReport.ReportInfo("Trying to load ModList {0}.", filename);
+        _crazyReport.ReportInfo($"Trying to load ModList {filename}.");
         bool fileDoesNotExist = !File.Exists(filename);
         if (fileDoesNotExist)
             throw new WebServiceException("", $"ModList {id} does not exist."); // TODO: Localize
@@ -122,10 +122,10 @@ internal sealed class ModListService : IModListService
             var dto = JsonSerializer.Deserialize<ModListResponse>(content, _serializerOption);
             if (dto == default)
                 throw new WebServiceException("", $"The ModList {id} seems to be corrupted.", _crazyReport); // TODO: Localize
-            _crazyReport.ReportInfo("Loaded ModList {0}.", dto.Name);
+            _crazyReport.ReportInfo($"Loaded ModList {dto.Name}.");
             //TODO: DEFINE EXCEPTION
             var result = dto.MapToDomain();
-            _crazyReport.Report("Converted Modlist from Contract to Entity {0}.", result.Descriptor.Name);
+            _crazyReport.Report($"Converted Modlist from Contract to Entity {result.Descriptor.Name}.");
             return result;
         }
         catch (OperationCanceledException ex)

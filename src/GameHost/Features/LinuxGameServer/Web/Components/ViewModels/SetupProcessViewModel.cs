@@ -37,7 +37,7 @@ public class SetupProcessViewModel : WidgetViewModelBase, ISetupProcessViewModel
         _statePulse = statePulse;
         _dispatcher = statePulse.Dispatcher;
         crazyReport.SetModule(LinuxGameServerKeys.MODULE_NAME);
-        crazyReport.ReportInfo("Loaded Widget {0} and Found {1} Games Available.", nameof(SetupProcessViewModel), InstallState.AvailableGameServers?.Count ?? 0);
+        crazyReport.ReportInfo($"Loaded Widget {nameof(SetupProcessViewModel)} and Found {InstallState.AvailableGameServers?.Count ?? 0} Games Available.");
         if (InstallState.AvailableGameServers != default && InstallState.AvailableGameServers.Count > 0)
             KeyGame = InstallState.AvailableGameServers.First();
     }

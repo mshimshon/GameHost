@@ -48,7 +48,7 @@ internal class ServerControlViewModel : WidgetViewModelBase, IServerControlViewM
 
     public async Task UpdateState()
     {
-        _crazyReport.ReportError("{0} Received an Update on Circuit", nameof(ServerState));
+        _crazyReport.ReportError($"{nameof(ServerState)} Received an Update on Circuit");
         await UpdateChanges();
 
     }

@@ -61,7 +61,7 @@ internal class LifecycleServices : ILifecycleServices, IGameInfoService, IStartu
     public async Task<Dictionary<string, string>> GetServerStartupParametersAsync(CancellationToken cancellationToken = default)
     {
         string file = _pluginUserLocation.GetUserConfigFor(LifecycleKeys.MODULE_NAME, LifecycleKeys.USER_STARTUP_PARAM_FILE);
-        _crazyReport.ReportInfo("Checking({1}) {0} ", file, File.Exists(file));
+        _crazyReport.Report($"Checking({file}) {File.Exists(file)} ");
         if (!File.Exists(file)) return new();
         try
         {
@@ -83,7 +83,7 @@ internal class LifecycleServices : ILifecycleServices, IGameInfoService, IStartu
     public async Task<ICollection<Application.Payloads.Responses.GameConfig.GameConfigParameterPairHostResponse>> GetHostServerStartupParametersAsync(CancellationToken cancellationToken = default)
     {
         string file = _pluginSystemLocation.GetConfigFor(LifecycleKeys.MODULE_NAME, LifecycleKeys.HOST_STARTUP_PARAM_FILE);
-        _crazyReport.ReportInfo("Checking({1}) {0} ", file, File.Exists(file));
+        _crazyReport.Report($"Checking({file}) {File.Exists(file)}");
         if (!File.Exists(file)) return new List<Application.Payloads.Responses.GameConfig.GameConfigParameterPairHostResponse>();
         try
         {
@@ -114,7 +114,7 @@ internal class LifecycleServices : ILifecycleServices, IGameInfoService, IStartu
                     LinuxGameServerKeys.SERVER_CONTROL_FOLDER,
                     LinuxGameServerKeys.SERVER_CONTROL_CONFIG_FOLDER], LifecycleKeys.GAME_INFO_FILE);
 
-            _crazyReport.ReportInfo("Checking({1}) {0} ", file, File.Exists(file));
+            _crazyReport.ReportInfo($"Checking({file}) {File.Exists(file)} ");
             if (!File.Exists(file)) return default;
             string jsonString = await File.ReadAllTextAsync(file);
             _rawGameInfo = jsonString;

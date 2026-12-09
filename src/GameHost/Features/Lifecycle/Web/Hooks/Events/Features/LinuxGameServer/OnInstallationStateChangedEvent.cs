@@ -14,7 +14,7 @@ internal class OnInstallationStateChangedEvent : IEventBusHandler
 {
     /*
      * IScheduledEventBusHandler
-     * Receiver Receives -> Event -> Fetch All Match Id if cross circuit resolve for all circuits call 
+     * Receiver Receives -> Event -> Fetch All Match Id if cross circuit resolve for all circuits call
      * Check if type Implement IEventBusHandler.HandleAsync or IScheduledEventBusHandler
      */
     private readonly IDispatcher _dispatcher;
@@ -30,11 +30,11 @@ internal class OnInstallationStateChangedEvent : IEventBusHandler
     }
     public async Task HandleAsync(IEventBusMessage evt)
     {
-        _crazyReport.ReportInfo("Incoming Event from {0}", LinuxGameServerKeys.Events.ON_GAME_SERVER_INSTALL_STATE_CHANGED);
-        _crazyReport.ReportInfo("GameInfo is {0}", _gameInfoStateAccess.State.GameInfo?.ToString() ?? "null");
+        _crazyReport.ReportInfo($"Incoming Event from {LinuxGameServerKeys.Events.ON_GAME_SERVER_INSTALL_STATE_CHANGED}");
+        _crazyReport.ReportInfo($"GameInfo is {_gameInfoStateAccess.State.GameInfo?.ToString() ?? "null"}");
         if (_gameInfoStateAccess.State.GameInfo != default) return;
         var state = await evt.ReadAs<InstallationStateResponse>();
-        _crazyReport.ReportInfo("InstallationStateResponse is {0}", state.ToString());
+        _crazyReport.ReportInfo($"InstallationStateResponse is {state}");
         if (state.IsInstallationCompleted)
             await _dispatcher.Prepare<ServerGameInfoUpdateAction>().DispatchAsync();
     }

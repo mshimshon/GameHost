@@ -114,7 +114,7 @@ internal class LinuxGameServerService : ILinuxGameServerService
     {
         // TODO: SUPPORT PRODUCTION VS DEV
         var manifestDownloadTarget = _pluginUserLocation.GetUserDownloadFor(LinuxGameServerKeys.MODULE_NAME, LinuxGameServerKeys.SERVER_MANIFEST_RESPO_FILE);
-        _crazyReport.ReportWarning("===Debug Detected=== Generating Manifest.json");
+        _crazyReport.ReportWarning($"===Debug Detected=== Generating Manifest.json");
         var sourceOfManifest = _pluginUserLocation.GetUserDownloadBase(LinuxGameServerKeys.MODULE_NAME, [MOCK_FOLDER, MOCK_INSTALLER_FOLDER]);
         List<GameManifestResponse> localManifests = new List<GameManifestResponse>();
         var installers = Directory.GetFiles(sourceOfManifest, "*.tar.gz", SearchOption.TopDirectoryOnly);
@@ -144,15 +144,15 @@ internal class LinuxGameServerService : ILinuxGameServerService
         var manifestUrl = new Uri(_baseGithubReleaseUrl, $"v{latestRelease}/manifests.json");
         try
         {
-            _crazyReport.Report("Fetching Latest Manifest from Github...");
+            _crazyReport.Report($"Fetching Latest Manifest from Github...");
             await using Stream remote = await _httpClient.GetStreamAsync(manifestUrl);
-            _crazyReport.Report("Deserializing Available Game Manifest...");
+            _crazyReport.Report($"Deserializing Available Game Manifest...");
             var remoteManifest = await JsonSerializer.DeserializeAsync<List<GameManifestResponse>>(remote, JsonCommonExt.Options);
             var resultManifest = localManifests;
             resultManifest.AddRange(resultManifest.Where(p => !localManifests.Any(x => x.Id == p.Id)));
-            _crazyReport.Report("Mapping Available Game Manifest...");
+            _crazyReport.Report($"Mapping Available Game Manifest...");
             var entitesResponse = resultManifest!.Select(p => p.MapToDomain()).ToList();
-            _crazyReport.ReportInfo("{0} Available Game Server Manifest Loaded.", entitesResponse.Count);
+            _crazyReport.ReportInfo($"{0} Available Game Server Manifest Loaded.", entitesResponse.Count);
             return entitesResponse;
         }
         catch (Exception ex)

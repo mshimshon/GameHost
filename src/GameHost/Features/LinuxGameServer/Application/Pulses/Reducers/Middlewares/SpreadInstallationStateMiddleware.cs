@@ -27,7 +27,7 @@ internal class SpreadInstallationStateMiddleware : IReducerMiddleware
     {
         if (state.GetType() == typeof(InstallationState))
         {
-            _crazyReport.ReportInfo("Detected State {0} from action {1}", state.GetType().Name, action.GetType().Name);
+            _crazyReport.ReportInfo($"Detected State {state.GetType().Name} from action {action.GetType().Name}");
             await _eventBus.PublishDataAsync(LinuxGameServerKeys.Events.ON_GAME_SERVER_INSTALL_STATE_CHANGED, state);
 
         }

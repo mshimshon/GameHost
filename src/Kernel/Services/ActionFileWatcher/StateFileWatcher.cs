@@ -33,7 +33,7 @@ internal class StateFileWatcher<TAction> : IStateFileWatcher<TAction> where TAct
         _crazyReport.SetModule(KernelKeys.MODULE_NAME);
         _whatToWatch = whatToWatch;
         var linuxWorkAroundFileName = Path.Combine(path, Path.GetRandomFileName());
-        _crazyReport.ReportInfo("Creating TMP Fix Workaround: {0}", linuxWorkAroundFileName);
+        _crazyReport.ReportInfo($"Creating TMP Fix Workaround: {linuxWorkAroundFileName}");
         File.WriteAllText(linuxWorkAroundFileName, "");
         _fileSystemWatcher = new FileSystemWatcher(path, filePattern);
         _fileSystemWatcher!.EnableRaisingEvents = true;
@@ -45,14 +45,14 @@ internal class StateFileWatcher<TAction> : IStateFileWatcher<TAction> where TAct
         _fileSystemWatcher.Renamed += DispatchNotify;
         _path = Path.Combine(path, filePattern);
         _queueWorker = Task.Run(() => WatchQueue(_cts.Token));
-        _crazyReport.ReportInfo("Watching file {0} with following changes: {1}", _path, string.Join(", ", whatToWatch));
+        _crazyReport.ReportInfo($"Watching file {_path} with following changes: {string.Join(", ", whatToWatch)}");
     }
 
 
     private void DispatchNotify(object _, FileSystemEventArgs e)
     {
 
-        _crazyReport.ReportInfo("Attempt to Enqueue ({1}) for {0}", _path, e.ChangeType);
+        _crazyReport.ReportInfo($"Attempt to Enqueue ({_path}) for {e.ChangeType}");
         FileWatchEvents eventTypeToWatch = e.ChangeType switch
         {
             WatcherChangeTypes.Created => FileWatchEvents.Created,
@@ -67,8 +67,8 @@ internal class StateFileWatcher<TAction> : IStateFileWatcher<TAction> where TAct
         bool isWatchingTheEvent = isWatchingAnything || eventType == FileWatchEvents.Any ? isWatchingAnything : _whatToWatch.Contains(eventType);
         if (!isWatchingTheEvent)
         {
-            _crazyReport.ReportWarning("isWatchingAnything {0};  isWatchingTheEvent {1};", isWatchingAnything, isWatchingTheEvent);
-            _crazyReport.ReportWarning("Ignored {0} for {1} ", eventType, _path);
+            _crazyReport.ReportWarning($"isWatchingAnything {isWatchingAnything};  isWatchingTheEvent {isWatchingTheEvent};");
+            _crazyReport.ReportWarning($"Ignored {eventType} for {_path} ");
             return;
         }
         var version = _pendingByPath.AddOrUpdate(
@@ -84,7 +84,7 @@ internal class StateFileWatcher<TAction> : IStateFileWatcher<TAction> where TAct
             Path = e.FullPath,
             Action = () => Notify(e, eventType)
         };
-        _crazyReport.Report("Enqueue {0}", action.ToString());
+        _crazyReport.Report($"Enqueue {action}");
         Enqueue(action);
 
 
@@ -100,23 +100,23 @@ internal class StateFileWatcher<TAction> : IStateFileWatcher<TAction> where TAct
         action.FileName = args.Name!;
         try
         {
-            _crazyReport.Report("Running Update {0}", action.ToString());
+            _crazyReport.Report($"Running Update {action}");
             await _dispatcher.Prepared(action).Await().DispatchAsync().ConfigureAwait(false);
         }
         catch (Exception ex)
         {
-            _crazyReport.ReportError("Error Running {0} with Exception {1}", action.ToString(), ex.Message);
+            _crazyReport.ReportError($"Error Running {action} with Exception {ex.Message}");
         }
         //_ = Task.Run(async () =>
         //{
         //    try
         //    {
-        //        _crazyReport.ReportInfo("Running Update {0}", action.ToString());
+        //        _crazyReport.ReportInfo($"Running Update {0}", action.ToString());
         //        await _dispatcher.Prepared(action).DispatchAsync().ConfigureAwait(false);
         //    }
         //    catch (Exception ex)
         //    {
-        //        _crazyReport.ReportError("Error Running {0} with Exception {1}", action.ToString(), ex.Message);
+        //        _crazyReport.ReportError($"Error Running {0} with Exception {1}", action.ToString(), ex.Message);
         //    }
         //});
 
@@ -144,13 +144,13 @@ internal class StateFileWatcher<TAction> : IStateFileWatcher<TAction> where TAct
                     //_pendingByPath.TryGetValue(next.Path, )
                     _pendingByPath.TryGetValue(key, out long currentVersion);
                     bool isStaleAction = currentVersion == default || currentVersion > nextAction.Version;
-                    _crazyReport.Report("Is Queue Action Stale? {0}", isStaleAction);
+                    _crazyReport.Report($"Is Queue Action Stale? {isStaleAction}");
                     if (isStaleAction) continue;
                     await nextAction.Action().ConfigureAwait(false);
                 }
                 catch (Exception ex)
                 {
-                    _crazyReport.ReportError("WatchQueue Error {0}", ex.Message);
+                    _crazyReport.ReportError($"WatchQueue Error {ex.Message}");
                     // TODO: Handle that shit
                 }
                 finally
@@ -159,7 +159,7 @@ internal class StateFileWatcher<TAction> : IStateFileWatcher<TAction> where TAct
                     if (currentVersion != default && currentVersion == nextAction.Version)
                     {
                         if (_pendingByPath.TryRemove(key, out _))
-                            _crazyReport.Report("WatchQueue Removing Version Tracking for {0} ({1} == {2})", nextAction.Path, currentVersion, nextAction.Version);
+                            _crazyReport.Report($"WatchQueue Removing Version Tracking for {nextAction.Path} ({currentVersion} == {nextAction.Version})");
 
                     }
                 }

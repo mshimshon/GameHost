@@ -21,7 +21,7 @@ internal class UpdateInstalledGameServerEffect : IEffect<UpdateInstalledGameServ
     public async Task EffectAsync(UpdateInstalledGameServerAction action, IDispatcher dispatcher)
     {
         var result = await _medihater.Send(new GetInstalledGameQuery());
-        _crazyReport.Report("Fetched Installation Info = {0}", result?.ToString() ?? "null");
+        _crazyReport.Report($"Fetched Installation Info = {result?.ToString() ?? "null"}");
         await dispatcher.Prepare<UpdateInstalledGameServerDoneAction>()
             .With(p => p.GameServerInfo, result)
             .DispatchAsync();

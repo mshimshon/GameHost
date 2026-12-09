@@ -22,7 +22,7 @@ internal class ServerGameInfoUpdateEffect : IEffect<ServerGameInfoUpdateAction>
     {
         var exec = new GetGameInfoQuery();
         var gameInfo = await _medihater.Send(exec);
-        _crazyReport.ReportInfo("gameInfo is {0}", gameInfo?.ToString() ?? null);
+        _crazyReport.Report($"gameInfo is {gameInfo?.ToString() ?? null}");
         if (gameInfo != default)
         {
             //TODO: MONITOR CONSISTENCY OF STATE AS TWO ACTION CHANGES THE SAME STATE DIFFERENT PROPS.

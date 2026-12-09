@@ -39,7 +39,7 @@ public abstract class HandlerBase
         {
             await _notificationService.NotifyAsync(ex.Message, NotificationSeverity.Error);
             if (ex.Origin != default)
-                _crazyReport.ReportErrorException(ex.Message, ex.Origin, _crazyReport);
+                _crazyReport.ReportErrorException(ex.Message, ex.Origin);
             else
                 _crazyReport.ReportError(ex.Message);
             if (onError != default)
@@ -48,7 +48,7 @@ public abstract class HandlerBase
         catch (Exception ex)
         {
             await _notificationService.NotifyAsync("Unknown Error, Please contact admins if persistent.", NotificationSeverity.Error); // TODO: Localize
-            _crazyReport.ReportErrorException(ex.Message, ex, _crazyReport);
+            _crazyReport.ReportErrorException(ex.Message, ex);
             if (onError != default)
                 onError.Invoke(new UnknownWebServiceException(ex)); // TODO: Localize
         }
